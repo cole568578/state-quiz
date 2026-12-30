@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#161019" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>你的精神状态型号</title>
+<style>
+  :root {
+    --bg: #161019;
+    --card: #211828;
+    --card-2: #2a1f33;
+    --border: #3d2d48;
+    --text: #f3edf7;
+    --muted: #ab9bb9;
+    --muted-2: #776684;
+    --accent: #ffd23f;
+    --accent-2: #ff6b9d;
+    --on-accent: #1a1305;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; min-height: 100%; overflow-x: hidden;
+    -webkit-text-size-adjust: 100%; touch-action: manipulation;
+  }
+  body { padding: env(safe-area-inset-top) 0 calc(30px + env(safe-area-inset-bottom)); }
+  .app { max-width: 460px; margin: 0 auto; padding: 0 16px; }
+  .hero { padding: 46px 4px 24px; text-align: center; }
+  .hero-badge { display: inline-block; font-size: 12px; color: var(--accent); border: 1px solid rgba(255,210,63,.4); border-radius: 999px; padding: 4px 12px; margin-bottom: 18px; letter-spacing: 1px; }
+  .hero h1 { font-size: 30px; font-weight: 900; margin: 0 0 12px; letter-spacing: 1px; }
+  .hero h1 .hl { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 14px; margin: 0 auto; max-width: 320px; }
+  .hero-mock { margin: 28px 0 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 18px; }
+  .hero-mock .row { display: flex; align-items: center; gap: 10px; margin: 10px 0; color: var(--muted); font-size: 13px; }
+  .hero-mock .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+  .hero-mock .dot.pink { background: var(--accent-2); }
+  .hero-mock .dot.gray { background: var(--muted-2); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 800; padding: 16px; cursor: pointer; margin-top: 26px; }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 14px; font-weight: 600; padding: 13px; margin-top: 12px; }
+  .disclaimer { margin-top: 22px; font-size: 11px; color: var(--muted-2); text-align: center; line-height: 1.6; }
+  .quiz-head { display: flex; align-items: center; gap: 12px; padding: 22px 0 10px; }
+  .quiz-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .bar { flex: 1; height: 6px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 20px; margin-top: 14px; }
+  .q-tag { font-size: 12px; color: var(--accent-2); margin-bottom: 10px; }
+  .q-text { font-size: 19px; font-weight: 700; line-height: 1.5; }
+  .opts { margin-top: 24px; display: grid; gap: 12px; }
+  .opt { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px; text-align: left; color: var(--text); font-size: 15px; cursor: pointer; }
+  .opt:active { border-color: var(--accent); }
+  .opt .k { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 8px; background: var(--border); font-size: 12px; font-weight: 700; margin-right: 9px; color: var(--muted); }
+  .res-head { text-align: center; padding: 30px 4px 8px; }
+  .res-badge { font-size: 12px; color: var(--muted); letter-spacing: 2px; }
+  .res-type { font-size: 34px; font-weight: 900; margin: 12px 0 4px; color: var(--accent); }
+  .res-en { font-size: 13px; color: var(--muted-2); letter-spacing: 1px; }
+  .res-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 20px; margin-top: 22px; }
+  .res-card h3 { font-size: 13px; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .res-desc { font-size: 15px; line-height: 1.7; }
+  .res-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .res-tags span { font-size: 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; color: var(--muted); }
+  .dims { margin-top: 18px; display: grid; gap: 13px; }
+  .dim .dim-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .dim .dim-top b { color: var(--text); }
+  .dim .bar2 { height: 7px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  .dim .bar2 i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 999px; }
+  .res-foot { margin-top: 24px; }
+  .share-note { font-size: 11px; color: var(--muted-2); text-align: center; margin-top: 14px; line-height: 1.6; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="v-home">
+    <div class="hero">
+      <div class="hero-badge">娱乐向 · 仅供一乐</div>
+      <h1>测测你是哪种<br/><span class="hl">精神状态型号</span></h1>
+      <p>10 道选择题，看看你现在属于哪一类人，结果可以截图发动态。</p>
+      <div class="hero-mock">
+        <div class="row"><span class="dot"></span>明明想躺平，又有点焦虑</div>
+        <div class="row"><span class="dot pink"></span>人多的场合，先找角落待着</div>
+        <div class="row"><span class="dot gray"></span>收藏一堆，回头从不打开</div>
+      </div>
+    </div>
+    <button class="btn" onclick="startQuiz()">开始测试</button>
+    <p class="disclaimer">本测试纯属娱乐，不代表任何能力判断，也不用于求职、相亲、算命。<br/>结果不准很正常，笑一笑就行。</p>
+  </section>
+  <section id="v-quiz" class="hidden">
+    <div class="quiz-head">
+      <div class="quiz-count" id="qCount">1 / 10</div>
+      <div class="bar"><i id="qBar"></i></div>
+    </div>
+    <div class="q-card">
+      <div class="q-tag" id="qTag"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+    </div>
+  </section>
+  <section id="v-res" class="hidden">
+    <div class="res-head">
+      <div class="res-badge">你的测试结果</div>
+      <div class="res-type" id="resType"></div>
+      <div class="res-en" id="resEn"></div>
+    </div>
+    <div class="res-card">
+      <h3>一句话解读</h3>
+      <div class="res-desc" id="resDesc"></div>
+      <div class="res-tags" id="resTags"></div>
+    </div>
+    <div class="res-card">
+      <h3>你的状态分值</h3>
+      <div class="dims" id="resDims"></div>
+    </div>
+    <div class="res-foot">
+      <button class="btn" onclick="retry()">再测一次</button>
+      <button class="btn ghost" onclick="copyResult()">复制结果文字</button>
+      <p class="share-note">可把结果截图发到动态，看看朋友测出哪一型。</p>
+    </div>
+  </section>
+</div>
+<script>
+var QUESTIONS = [
+  { tag: "社交", text: "朋友聚会，来了好几个不认识的人，你更可能？", opts: [
+    { t: "主动找话题，慢慢融入", score: { 上手: 2, 表达: 1 } },
+    { t: "跟熟人待一起，别人搭话才回应", score: { persist: 1, 焦虑: 1 } },
+    { t: "尽量找借口早点先走", score: { 摆烂: 2, 焦虑: 1 } }
+  ]},
+  { tag: "做事", text: "定了一件要做的事，中间遇到卡点，你更常见？", opts: [
+    { t: "憋着也要把它啃下来", score: { persist: 2, 上手: 1 } },
+    { t: "先记着，换个轻松的事缓一缓", score: { 摆烂: 1, 焦虑: 1 } },
+    { t: "算了，本来也没那么想做", score: { 摆烂: 2 } }
+  ]},
+  { tag: "情绪", text: "一件事没做好，你的第一反应更接近？", opts: [
+    { t: "改一改下次再来", score: { persist: 2, 上手: 1 } },
+    { t: "先难受一会儿，过了再说", score: { 焦虑: 2 } },
+    { t: "无所谓，多大点事", score: { 摆烂: 2 } }
+  ]},
+  { tag: "时间", text: "空闲的一天，你通常怎么过？", opts: [
+    { t: "想到什么就去弄什么", score: { 好奇: 2, 上手: 1 } },
+    { t: "列点事，做完再放松", score: { persist: 1, 上手: 1 } },
+    { t: "躺着刷手机，一晃就过去了", score: { 摆烂: 2, 焦虑: 1 } }
+  ]},
+  { tag: "比较", text: "看到别人过得比自己顺、做得比自己好，你心里？", opts: [
+    { t: "着急，但也想知道人家怎么弄的", score: { 焦虑: 1, 好奇: 1 } },
+    { t: "按自己节奏，比昨天强就行", score: { persist: 2, 上手: 1 } },
+    { t: "唉，我可能就是慢半拍", score: { 焦虑: 2, 摆烂: 1 } }
+  ]},
+  { tag: "分享", text: "折腾出一个自己满意的东西，你会？", opts: [
+    { t: "发出来，讲讲过程和心情", score: { 表达: 2, 上手: 1 } },
+    { t: "先自己留着，改满意了再说", score: { 焦虑: 1, persist: 1 } },
+    { t: "懒得发，自己知道就行", score: { 摆烂: 2, 表达: -1 } }
+  ]},
+  { tag: "拖延", text: "同一个问题反复卡着，还没解决，你会？", opts: [
+    { t: "换个法子接着弄", score: { persist: 2, 上手: 1 } },
+    { t: "先放一放，去干点别的", score: { 摆烂: 1, 焦虑: 1 } },
+    { t: "干脆不弄了，不跟自己较劲", score: { 摆烂: 2 } }
+  ]},
+  { tag: "新鲜", text: "冒出来一个新东西/新玩法，你一般？", opts: [
+    { t: "立刻想试试", score: { 好奇: 2, 上手: 1 } },
+    { t: "先观望，等别人玩明白", score: { 摆烂: 1, 焦虑: 1 } },
+    { t: "太多了，已经看不动", score: { 摆烂: 2, 焦虑: 1 } }
+  ]},
+  { tag: "预期", text: "你对自己接下来的生活更接近？", opts: [
+    { t: "慢慢做，总能往前挪一点", score: { persist: 2, 好奇: 1 } },
+    { t: "先试试，成不成也不亏", score: { 上手: 1, 摆烂: 1 } },
+    { t: "感觉自己也就这样了", score: { 焦虑: 2, 摆烂: 1 } }
+  ]},
+  { tag: "夜里", text: "临睡前，你最常处于哪种状态？", opts: [
+    { t: "记一下明天接着弄的事", score: { persist: 2, 表达: 1 } },
+    { t: "随便刷刷，困了就睡", score: { 摆烂: 2 } },
+    { t: "一边焦虑没进展，一边拖着不动", score: { 焦虑: 2, 摆烂: 1 } }
+  ]}
+];
+var DIM_LABEL = [
+  ["persist", "坚持力"], ["焦虑", "内耗值"], ["好奇", "新鲜感"],
+  ["摆烂", "躺平度"], ["表达", "分享欲"], ["上手", "行动力"]
+];
+var RESULTS = [
+  { key: "PERSIST", type: "硬扛型", en: "THE STUBBORN",
+    desc: "你属于卡住了也愿意反复啃的人。事没做完心里一直挂着，慢是慢，但一步一步踩得比较实，属于能把东西磨出来的类型。",
+    tags: ["有耐心", "扛得住", "慢但稳"],
+    match: function(s){ return s.persist >= 5 && s.persist >= s.摆烂; } },
+  { key: "DOER", type: "先干型", en: "THE DOER",
+    desc: "你不爱等准备好了再动手，倾向于先做起来。行不行做了再说，卡在哪再补哪。行动力是你的长处，容易出活，也容易做得糙，记得回头补基础。",
+    tags: ["行动力强", "先做再说", "容易出活"] },
+  { key: "CURIOUS", type: "尝鲜型", en: "THE TRYER",
+    desc: "新东西一出来你就想点进去看看，兴趣来得快。新鲜感是你的燃料，但也容易这个试试那个看看，摊了一堆，收住的不多。",
+    tags: ["好奇心旺", "涉猎广", "容易分心"] },
+  { key: "ANXIOUS", type: "内耗型", en: "THE WORRIER",
+    desc: "你心里老惦记着别人进度快、自己跟不上，焦虑多过动手。很多时候不是做不到，是还没开始就先把自己吓住了。把目标切小，做完一件再想下一件。",
+    tags: ["容易焦虑", "自我怀疑", "先动起来就好"] },
+  { key: "SLACK", type: "躺平型", en: "THE SLACKER",
+    desc: "计划列了一堆，实际开始的没几个，卡一下就想放下。不是没兴趣，是还没形成节奏。先别贪多，挑一件最小的做完，比收藏二十条教程有用。",
+    tags: ["容易断档", "收藏吃灰", "需要先起步"] },
+  { key: "SHARE", type: "外露型", en: "THE SHARER",
+    desc: "你做成了就想往外说，过程和心情都愿意讲。这种表达欲在内容上是加分项，别只憋着自己看。多留成品记录，讲的时候才有东西可晒。",
+    tags: ["爱分享", "表达欲强", "适合记录过程"] },
+  { key: "MIX", type: "横跳型", en: "THE MIX",
+    desc: "你在想坚持和想躺平之间来回横跳：一会儿干劲十足，一会儿觉得算了。大多数人都这样，不用急着给自己定性，把每次想动的那一下接住就行。",
+    tags: ["时好时坏", "情绪波动", "常态而已"] }
+];
+var state = { idx: 0, scores: { persist:0, 焦虑:0, 好奇:0, 摆烂:0, 表达:0, 上手:0 }, answers: [] };
+function $(id){ return document.getElementById(id); }
+function startQuiz(){
+  state = { idx: 0, scores: { persist:0, 焦虑:0, 好奇:0, 摆烂:0, 表达:0, 上手:0 }, answers: [] };
+  $("v-home").classList.add("hidden"); $("v-res").classList.add("hidden"); $("v-quiz").classList.remove("hidden"); renderQ();
+}
+function renderQ(){
+  var q = QUESTIONS[state.idx];
+  $("qCount").textContent = (state.idx+1) + " / " + QUESTIONS.length;
+  $("qBar").style.width = ((state.idx)/QUESTIONS.length*100) + "%";
+  $("qTag").textContent = "第 " + (state.idx+1) + " 题 · " + q.tag;
+  $("qText").textContent = q.text;
+  var box = $("qOpts"); box.innerHTML = "";
+  var keys = ["A","B","C"];
+  q.opts.forEach(function(o, i){
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = '<span class="k">'+keys[i]+'</span>' + o.t;
+    b.onclick = function(){ pick(o, b); };
+    box.appendChild(b);
+  });
+}
+function pick(o, btn){
+  Object.keys(o.score).forEach(function(k){ state.scores[k] += o.score[k]; });
+  state.answers.push(o.t); state.idx++;
+  if (state.idx >= QUESTIONS.length){ finish(); } else { renderQ(); }
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function finish(){
+  var s = state.scores;
+  $("v-quiz").classList.add("hidden"); $("v-res").classList.remove("hidden");
+  var res = RESULTS.find(function(r){ return r.match && r.match(s); }) || RESULTS.find(function(r){ return r.key === "MIX"; });
+  $("resType").textContent = res.type; $("resEn").textContent = res.en;
+  $("resDesc").textContent = res.desc;
+  var tags = $("resTags"); tags.innerHTML = "";
+  res.tags.forEach(function(t){ var sp=document.createElement("span"); sp.textContent=t; tags.appendChild(sp); });
+  var dims = $("resDims"); dims.innerHTML = "";
+  DIM_LABEL.forEach(function(pair){
+    var key = pair[0], label = pair[1];
+    var val = clamp(s[key], 0, 10); var pct = Math.round(val/10*100);
+    var row = document.createElement("div"); row.className = "dim";
+    row.innerHTML = '<div class="dim-top"><span>'+label+'</span><b>'+pct+'%</b></div><div class="bar2"><i style="width:'+pct+'%"></i></div>';
+    dims.appendChild(row);
+  });
+  $("qBar").style.width = "100%"; window.__res = res;
+}
+function retry(){ $("v-res").classList.add("hidden"); $("v-home").classList.remove("hidden"); }
+function copyResult(){
+  var res = window.__res; if (!res) return;
+  var text = "【精神状态型号测试】我是「" + res.type + "」（" + res.en + "）\n" + res.desc;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ alert("结果已复制，可去动态粘贴"); }, function(){ fallbackCopy(text); });
+  } else { fallbackCopy(text); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+  ta.select(); try { document.execCommand("copy"); alert("结果已复制"); } catch(e){ alert("复制失败，可手动截图"); }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
